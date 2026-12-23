@@ -2,7 +2,7 @@ name: Lottery dice
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -70,7 +70,7 @@ jobs:
             } >> "$WINNERS_FILE"
 
             # Clean the transactions list after the draw
-            : > "$FILE"
+            echo "{n}. {trx_id} {usr_id} # just for organizer and test" > "$FILE"
           else
             echo "Participants ($participants) did not exceed $THRESHOLD. Skipping draw."
           fi
