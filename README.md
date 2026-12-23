@@ -6,7 +6,7 @@ Participants’ Telegram numeric IDs and registration transaction IDs are stored
 
 The cost to participate in the lottery is only 2 Tether, and the winner will receive 100 Tether.
 
-Whenever the number of participants exceeds 200, a winner is recorded in the `winners/{year}-{month}-{day}.md` file, and the list of participants is cleared.
+Whenever the number of participants exceeds 200, a winner is recorded in the [` WINNERS.md `](WINNERS.md) file, and the list of participants is cleared.
 
 ### Note
 
