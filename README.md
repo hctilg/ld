@@ -1,5 +1,7 @@
 # Lottery Dice
 
+[![Actions monitor](https://github.com/hctilg/ld/actions/workflows/lottery.yml/badge.svg)](https://github.com/hctilg/ld/actions/workflows/lottery.yml)
+
 A fun lottery on the GitHub Actions...
 
 Participants’ Telegram numeric IDs and registration transaction IDs are stored in `transactions.txt` in the format `{n}. {trx_id} {usr_id}`.
