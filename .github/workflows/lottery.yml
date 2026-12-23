@@ -19,7 +19,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Shuffle participants and run lottery if participants > 200
+      - name: Shuffle participants and run lottery if participants > THRESHOLD
         run: |
           set -euo pipefail
 
