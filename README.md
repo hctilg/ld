@@ -2,7 +2,8 @@
 
 A fun lottery on the GitHub Actions...
 
-Participants’ Telegram numeric IDs and registration transaction IDs are stored in `transactions.txt` in the format `{n}. {trx_id} {usr_id}`. The entries are shuffled randomly once a day.
+Participants’ Telegram numeric IDs and registration transaction IDs are stored in `transactions.txt` in the format `{n}. {trx_id} {usr_id}`.
+ The entries are randomly shuffled every hour.
 
 The cost to participate in the lottery is only 2 Tether, and the winner will receive 100 Tether.
 
