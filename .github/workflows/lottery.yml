@@ -2,11 +2,15 @@ name: Lottery dice
 
 on:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: lottery
+  cancel-in-progress: false
 
 jobs:
   lottery:
@@ -15,7 +19,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run lottery if participants > 200
+      - name: Shuffle participants and run lottery if participants > 200
         run: |
           set -euo pipefail
 
@@ -23,48 +27,58 @@ jobs:
           WINNERS_FILE="WINNERS.md"
           THRESHOLD=200
 
+          touch "$FILE"
+
+          # Shuffle all lines of the participants file randomly
+          shuf "$FILE" > "$FILE.tmp"
+          mv "$FILE.tmp" "$FILE"
+          echo "Participants file shuffled."
+
           participants=$(awk 'END { print NR }' "$FILE")
           echo "Number of participants: $participants"
 
-          if [ "$participants" -le "$THRESHOLD" ]; then
-            echo "Participants ($participants) did not exceed $THRESHOLD. Skipping."
-            exit 0
+          if [ "$participants" -gt "$THRESHOLD" ]; then
+            dice=$(shuf -i 1-6 -n 1)
+            echo "Number on the dice: $dice"
+
+            hash=$(printf '%s:%s' "$(date +%s%3N)" "$dice" | sha256sum | cut -d' ' -f1)
+            echo "Lottery Hash: $hash"
+
+            decimal_seed=$(echo "ibase=16; ${hash^^}" | bc)
+            random=$(echo "($decimal_seed % $participants) + 1" | bc)
+            echo "Winner: $random"
+
+            winner_line=$(sed -n "${random}p" "$FILE")
+            winner_escaped=$(printf '%s' "$winner_line" | sed 's/|/\\|/g')
+
+            today=$(date -u +%Y-%m-%d)
+
+            if [ ! -s "$WINNERS_FILE" ]; then
+              printf '# Winners\n\n' > "$WINNERS_FILE"
+            fi
+
+            {
+              echo "| Lottery Hash | Date | Participants | Dice | Winner |"
+              echo "|---|---|---|---|---|"
+              echo "| $hash | $today | $participants | $dice | $winner_escaped |"
+              echo ""
+            } >> "$WINNERS_FILE"
+
+            # Clean the transactions list after the draw
+            : > "$FILE"
+          else
+            echo "Participants ($participants) did not exceed $THRESHOLD. Skipping draw."
           fi
-
-          dice=$(shuf -i 1-6 -n 1)
-          echo "Number on the dice: $dice"
-
-          hash=$(printf '%s:%s' "$(date +%s%3N)" "$dice" | sha256sum | cut -d' ' -f1)
-          echo "Lottery Hash: $hash"
-
-          decimal_seed=$(echo "ibase=16; ${hash^^}" | bc)
-          random=$(echo "($decimal_seed % $participants) + 1" | bc)
-          echo "Winner: $random"
-
-          winner_line=$(sed -n "${random}p" "$FILE")
-          winner_escaped=$(printf '%s' "$winner_line" | sed 's/|/\\|/g')
-
-          today=$(date -u +%Y-%m-%d)
-
-          if [ ! -s "$WINNERS_FILE" ]; then
-            printf '# Winners\n\n' > "$WINNERS_FILE"
-          fi
-
-          {
-            echo "| Lottery Hash | Date | Participants | Dice | Winner |"
-            echo "|---|---|---|---|---|"
-            echo "| $hash | $today | $participants | $dice | $winner_escaped |"
-            echo ""
-          } >> "$WINNERS_FILE"
-
-          # Clean the transactions list
-          : > "$FILE"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$FILE" "$WINNERS_FILE"
 
           if ! git diff --cached --quiet; then
-            git commit -m "Lottery draw for $today"
+            if [ "$participants" -gt "$THRESHOLD" ]; then
+              git commit -m "Lottery draw for $(date -u +%Y-%m-%d)"
+            else
+              git commit -m "Shuffle participants list"
+            fi
             git push
           fi
