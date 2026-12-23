@@ -1,4 +1,1 @@
-{n}. {trx_id} {usr_id} test
-3. trx_3 usr_3
-1. trx_1 usr_1
-2. trx_2 usr_2
+{n}. {trx_id} {usr_id} # just for organizer and test
