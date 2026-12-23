@@ -9,6 +9,6 @@ The cost to participate in the draw is only 2 Tether, and the winner will receiv
 
 Whenever the number of participants exceeds 200, a winner is recorded in the [` WINNERS.md `](WINNERS.md) file, and the list of participants is cleared.
 
-### Note
+At least 100 people must participate for the draw to begin.
 
-To allow the action to perform commits, go to Settings → Actions → General → Workflow permissions in your repository settings and enable the "Read and write permissions" option.
+If the required threshold is not reached to determine a winner, no one’s money will be refunded, as the payment was made voluntarily.
