@@ -7,7 +7,7 @@ Participants’ Telegram numeric IDs and registration transaction IDs are stored
 
 The cost to participate in the draw is only 2 Tether, and the winner will receive 80% of the total funds collected.
 
-Whenever the number of participants exceeds 200, a winner is recorded in the [` WINNERS.md `](WINNERS.md) file, and the list of participants is cleared.
+Whenever the number of participants exceeds 100, a winner is recorded in the [` WINNERS.md `](WINNERS.md) file, and the list of participants is cleared.
 
 At least 100 people must participate for the draw to begin.
 
